@@ -1,8 +1,6 @@
 package io.github.masyumero.emextras.mixin;
 
 import com.jerry.mekanism_extras.common.tile.transmitter.ExtraTileEntityTransmitter;
-import com.llamalad7.mixinextras.expression.Definition;
-import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.masyumero.emextras.api.IEMExtraAlloyInteraction;
 import io.github.masyumero.emextras.common.capabilities.EMExtraCapabilities;
@@ -23,17 +21,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value = ItemAlloy.class, remap = false)
+@Mixin(value = ItemAlloy.class)
 public class MixinItemAlloy {
 
     @Shadow
     @Final
     private AlloyTier tier;
 
-    @Definition(id = "capability", local = @Local(type = LazyOptional.class, name = "capability"))
-    @Definition(id = "isPresent", method = "Lnet/minecraftforge/common/util/LazyOptional;isPresent()Z")
-    @Expression("capability.isPresent()")
-    @Inject(method = "useOn", at = @At(value = "MIXINEXTRAS:EXPRESSION"), cancellable = true, remap = true)
+    @Inject(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/common/util/LazyOptional;isPresent()Z"), cancellable = true)
     private void useOnInject(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir, @Local(name = "tile") BlockEntity tile, @Local(name = "player") Player player, @Local(name = "world") Level world) {
         if (tile instanceof ExtraTileEntityTransmitter) {
             LazyOptional<IEMExtraAlloyInteraction> capability = CapabilityUtils.getCapability(tile, EMExtraCapabilities.EMEXTRA_ALLOY_INTERACTION, context.getClickedFace());
